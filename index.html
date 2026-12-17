@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Korea Allergy Card — Free Korean Allergy Show-Card Builder</title>
+<meta name="description" content="Free Korean allergy card for restaurants in Korea. Say exactly what you cannot eat — and what is OK — in large Korean text, with hidden ingredients to check. Works offline, no sign-up.">
+<meta name="theme-color" content="#F7F2E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Korea Allergy Card">
+<meta property="og:title" content="Korea Allergy Card — Say exactly what you can't eat">
+<meta property="og:description" content="Build a free Korean show-card for restaurant staff: what's a hard no, what's fine, and the hidden Korean ingredients to check.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23BE2418'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23fff'/%3E%3Cpath d='M23 23l18 18M41 23l-18 18' stroke='%23BE2418' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F7F2E8;
+    --bg-2:#EFE7D8;
+    --paper:#FFFDF8;
+    --ink:#1E1A15;
+    --ink-2:#4A4239;
+    --muted:#786E62;
+    --line:#E6DCCB;
+    --line-2:#D3C5AE;
+    --red:#BE2418;
+    --red-d:#8E1A12;
+    --red-bg:#FCEEEB;
+    --red-line:#F0BDB4;
+    --green:#136A39;
+    --green-d:#0B4D29;
+    --green-bg:#EAF5ED;
+    --green-line:#B7DCC4;
+    --amber:#9A5B00;
+    --amber-bg:#FFF3D6;
+    --amber-line:#EFD08F;
+    --accent:#C2361C;
+    --shadow:0 1px 2px rgba(60,40,20,.05), 0 10px 28px rgba(60,40,20,.07);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;
+    --serif:ui-serif,"New York","Iowan Old Style",Georgia,Cambria,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  svg{display:inline-block}
+
+  /* ---------- top bar ---------- */
+  .topbar{padding:13px 0 11px;border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
+  .brand-mark{width:28px;height:28px;border-radius:8px;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(194,43,31,.3);flex:none}
+  .top-note{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .tn-mid,.tn-short{display:none}
+  @media (max-width:400px){
+    .top-note .tn-long{display:none}
+    .top-note .tn-mid{display:inline}
+  }
+  @media (max-width:345px){
+    .top-note .tn-mid{display:none}
+    .top-note .tn-short{display:inline}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:24px 0 20px;max-width:780px}
+  .eyebrow{margin:0 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .hero h1{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.04;letter-spacing:-.025em}
+  .hero h1 em{font-style:italic;color:var(--accent)}
+  .hero .lede{margin:12px 0 0;font-size:clamp(15px,1.5vw,17.5px);line-height:1.5;color:var(--ink-2);max-width:64ch}
+  .hero .lede b{color:var(--ink);font-weight:750}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);gap:24px;align-items:start}
+  .controls{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .preview-col{position:sticky;top:14px;min-width:0;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin;padding-bottom:4px}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 17px 15px;box-shadow:0 1px 0 rgba(70,50,25,.04)}
+  .step{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+  .step .num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  .step h2{margin:0;font-size:18px;letter-spacing:-.015em;display:flex;align-items:center;gap:7px;line-height:1.2}
+  .step h2 .ico{width:19px;height:19px;flex:none}
+  .step .hint{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+  .step .hint b{color:var(--ink);font-weight:800}
+  .step-tag{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .step .step-sub{font-weight:500;font-size:12.5px;color:var(--muted);letter-spacing:0}
+
+  /* ---------- presets ---------- */
+  .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .preset{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 11px;min-height:48px;border-radius:12px;border:1px solid var(--line-2);background:#fff;transition:border-color .12s,background .12s,box-shadow .12s,transform .06s}
+  .preset:hover{border-color:#B5A58C}
+  .preset:active{transform:translateY(1px)}
+  .preset-name{font-weight:750;font-size:14px;line-height:1.2}
+  .preset-sub{font-size:11.5px;color:var(--muted);line-height:1.25}
+  .preset[aria-pressed="true"]{background:#211B14;border-color:#211B14;color:#fff;box-shadow:0 4px 12px rgba(30,20,10,.18)}
+  .preset[aria-pressed="true"] .preset-sub{color:#D9CDBB}
+
+  /* ---------- severity ---------- */
+  .sev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sev{display:flex;gap:9px;align-items:flex-start;text-align:left;padding:11px 11px 10px;border-radius:13px;border:1.5px solid var(--line-2);background:#fff;min-height:62px;transition:border-color .12s,background .12s,box-shadow .12s}
+  .sev-mark{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;margin-top:1px;line-height:1}
+  .sev-strict .sev-mark{background:var(--red)}
+  .sev-pref .sev-mark{background:#5A5044}
+  .sev-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .sev-name{font-weight:750;font-size:14.5px;line-height:1.2;letter-spacing:-.01em}
+  .sev-kr{font-size:12px;color:var(--muted);line-height:1.25;font-weight:600}
+  .sev-desc{font-size:11.5px;color:var(--muted);line-height:1.32;margin-top:3px}
+  .sev-strict[aria-pressed="true"]{border-color:var(--red);background:var(--red-bg);box-shadow:inset 0 0 0 1px var(--red)}
+  .sev-strict[aria-pressed="true"] .sev-name,.sev-strict[aria-pressed="true"] .sev-kr{color:var(--red-d)}
+  .sev-pref[aria-pressed="true"]{border-color:#2B2218;background:#F2EEE5;box-shadow:inset 0 0 0 1px #2B2218}
+
+  /* ---------- chips ---------- */
+  .group{margin-bottom:13px}
+  .group:last-child{margin-bottom:0}
+  .group-head{display:flex;gap:8px;align-items:baseline;margin:0 0 7px}
+  .group-head span{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+  .group-head i{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:600}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:8px}
+  .chip,.flag{display:flex;align-items:flex-start;gap:8px;text-align:left;padding:9px 10px;min-height:46px;border-radius:12px;border:1px solid var(--line-2);background:#fff;transition:border-color .12s,background .12s,box-shadow .12s,transform .06s}
+  .chip:active,.flag:active,.schip:active,.sev:active,.preset:active,.btn:active{transform:translateY(1px)}
+  .chip:hover,.flag:hover,.schip:hover{border-color:#B5A58C}
+  .box{flex:none;width:19px;height:19px;border-radius:6px;border:1.5px solid #C6B79F;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1;color:transparent;margin-top:1px}
+  .chip-txt{display:block;min-width:0}
+  .chip-en{display:block;font-size:14px;font-weight:750;line-height:1.2;letter-spacing:-.005em}
+  .chip-kr{display:block;font-size:12px;color:var(--muted);line-height:1.28;margin-top:1px;font-weight:600}
+  .chip[aria-pressed="true"]{background:var(--red-bg);border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .chip[aria-pressed="true"] .box{background:var(--red);border-color:var(--red);color:#fff}
+  .chip[aria-pressed="true"] .box::after{content:"✕"}
+  .chip[aria-pressed="true"] .chip-kr{color:var(--red-d)}
+
+  .callout{display:flex;gap:9px;margin-top:14px;padding:10px 12px;background:#FFF6E4;border:1px solid var(--amber-line);border-radius:12px;font-size:12.5px;line-height:1.45;color:#5B4520}
+  .callout b{color:#4A3510}
+  .callout p{margin:0}
+  .callout-ico{flex:none;width:20px;height:20px;border-radius:50%;background:#B26A00;color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+
+  .micro{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .micro b{color:var(--ink-2)}
+  .safe-wrap{display:flex;flex-wrap:wrap;gap:7px}
+  .schip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px 7px 9px;min-height:40px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:13px;line-height:1.2;transition:border-color .12s,background .12s,box-shadow .12s}
+  .schip .box{width:17px;height:17px;border-radius:50%;margin-top:0;font-size:11px}
+  .schip .skr{font-weight:750;white-space:nowrap}
+  .schip .sen{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .schip[aria-pressed="true"]{background:var(--green-bg);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+  .schip[aria-pressed="true"] .box{background:var(--green);border-color:var(--green);color:#fff}
+  .schip[aria-pressed="true"] .box::after{content:"✓"}
+  .schip[aria-pressed="true"] .sen{color:var(--green-d)}
+  .schip[aria-pressed="true"] .skr{color:var(--green-d)}
+
+  /* ---------- extras ---------- */
+  .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:12px}
+  .flag[aria-pressed="true"]{background:#F3EEE4;border-color:#2B2218;box-shadow:inset 0 0 0 1px #2B2218}
+  .flag[aria-pressed="true"] .box{background:#2B2218;border-color:#2B2218;color:#fff}
+  .flag[aria-pressed="true"] .box::after{content:"✓"}
+  .field-label{display:block;font-size:13px;font-weight:750;margin:0 0 5px}
+  .field-label span{font-weight:500;color:var(--muted)}
+  #noteInput{width:100%;min-height:46px;padding:10px 12px;font-size:16px;border:1.5px solid var(--line-2);border-radius:11px;background:#fff;outline:none;transition:border-color .12s,box-shadow .12s}
+  #noteInput:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(30,26,20,.12)}
+  #noteInput::placeholder{color:#A3988A}
+  .field-hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+  /* ---------- preview column ---------- */
+  .preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .preview-head h2{margin:0;font-size:18px;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}
+  .live-dot{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green);background:var(--green-bg);border:1px solid var(--green-line);padding:3px 7px;border-radius:999px}
+  .live-dot i{width:6px;height:6px;border-radius:50%;background:#18A057;display:inline-block;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .preview-sum{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+  .preview-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .tiny{font-size:12px;color:var(--muted)}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;border:1px solid var(--line-2);background:#fff;padding:10px 16px;font-weight:750;font-size:14px;min-height:44px;transition:background .12s,border-color .12s,box-shadow .12s,transform .06s;white-space:nowrap;text-decoration:none}
+  .btn:hover{border-color:#B5A58C}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 4px 14px rgba(30,25,15,.22)}
+  .btn.primary:hover{background:#33291F}
+  .btn svg{flex:none}
+
+  /* ---------- empty card ---------- */
+  .empty-card{border:2px dashed var(--line-2);border-radius:18px;background:rgba(255,253,248,.72);padding:36px 22px;text-align:center;color:var(--muted)}
+  .empty-card .e-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--red);box-shadow:0 2px 8px rgba(60,40,20,.06)}
+  .empty-card strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px;letter-spacing:-.01em}
+  .empty-card p{margin:0 auto;max-width:36ch;font-size:13.5px;line-height:1.5}
+  .empty-card b{color:var(--ink-2)}
+
+  /* ---------- THE CARD ---------- */
+  .card{
+    --fs-kicker:19px;--fs-title-en:10px;--fs-sev-strong:14px;--fs-sev-en:8.5px;--fs-sev-sub:11.5px;--fs-sev-sub-en:9.5px;
+    --fs-h3:15px;--fs-h3-en:8px;--fs-big:21px;--fs-sub:12px;--fs-en:9.5px;
+    --fs-chip:12.5px;--fs-chip-en:9px;--fs-note:13px;--fs-note-en:9.5px;
+    --fs-ask:14.5px;--fs-ask-en:10px;--fs-nokr:11.5px;--fs-nokr-en:8.5px;
+    background:#fff;border:1px solid #E0D5C2;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);color:#17130E;text-align:left;line-height:1.3}
+  .card-head{padding:1em 1em .85em;background:#FFFBF3;border-bottom:1px solid #EEE4D3}
+  .card-kicker{font-weight:800;font-size:var(--fs-kicker);letter-spacing:-.015em;line-height:1.15;word-break:keep-all}
+  .card-title-en{font-size:var(--fs-title-en);letter-spacing:.18em;font-weight:800;color:#8A7C6B;margin-top:.2em}
+  .card-sev{display:flex;gap:.6em;align-items:flex-start;margin-top:.7em;padding:.55em .65em;border-radius:.55em;line-height:1.25}
+  .sev-strict .card-sev{background:#FDECEA;border:1.5px solid #F1B6AC}
+  .sev-pref .card-sev{background:#F1EEE7;border:1.5px solid #D8CFBF}
+  .card-sev .sev-dot{flex:none;width:1.55em;height:1.55em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.82em;color:#fff;margin-top:.08em;line-height:1}
+  .sev-strict .card-sev .sev-dot{background:var(--red)}
+  .sev-pref .card-sev .sev-dot{background:#5A5044}
+  .sev-strong{font-weight:800;font-size:var(--fs-sev-strong);letter-spacing:-.015em;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+  .sev-strict .sev-strong{color:#9E1B10}
+  .sev-pref .sev-strong{color:#2B241B}
+  .sev-en{font-size:var(--fs-sev-en);letter-spacing:.12em;font-weight:800;color:#8C6A63;margin-top:.2em}
+  .sev-pref .sev-en{color:#7B6E5F}
+  .sev-sub{font-size:var(--fs-sev-sub);font-weight:650;margin-top:.3em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .sev-sub-en{font-size:var(--fs-sev-sub-en);color:#6E6255;margin-top:.15em;line-height:1.32}
+  .card-nokr{margin-top:.65em;font-size:var(--fs-nokr);font-weight:750;color:#3D352B;display:flex;flex-wrap:wrap;gap:.1em .5em;align-items:baseline;line-height:1.3}
+  .card-nokr span{font-weight:500;color:#7B6E5F;font-size:var(--fs-nokr-en)}
+
+  .card-grid{display:block}
+  .card-sec{display:block}
+  .sec-head{display:flex;align-items:center;gap:.5em;padding:.5em .7em;margin:0;color:#fff;line-height:1.15;flex-wrap:wrap}
+  .sec-head .ico-badge{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.85em;line-height:1}
+  .sec-cannot .sec-head{background:#BE2418}
+  .sec-cannot .ico-badge{color:#BE2418}
+  .sec-cannot{background:#FFF5F2}
+  .sec-safe .sec-head{background:#136A39}
+  .sec-safe .ico-badge{color:#136A39}
+  .sec-safe{background:#EFF8F1}
+  .sec-hidden .sec-head{background:#A35F00}
+  .sec-hidden .ico-badge{color:#A35F00}
+  .sec-hidden{background:#FFF8E9}
+  .sec-note .sec-head{background:#3A3128}
+  .sec-note .ico-badge{color:#3A3128}
+  .sec-note{background:#F9F5EE}
+  .h3-kr{font-size:var(--fs-h3);font-weight:800;letter-spacing:-.015em;word-break:keep-all}
+  .h3-en{font-size:var(--fs-h3-en);font-weight:800;letter-spacing:.14em;opacity:.9}
+  .sec-body{padding:.6em .75em .8em}
+
+  .cannot-list{list-style:none;margin:0;padding:.5em .75em .75em}
+  .cannot-list li{padding:.55em 0 .6em;border-bottom:1px dashed #EFC7BF}
+  .cannot-list li:first-child{padding-top:.2em}
+  .cannot-list li:last-child{border-bottom:0;padding-bottom:.15em}
+  .kr-big{font-size:var(--fs-big);font-weight:800;line-height:1.18;letter-spacing:-.025em;color:#8F150C;word-break:keep-all;overflow-wrap:anywhere}
+  .kr-sub{font-size:var(--fs-sub);font-weight:650;color:#3E302B;margin-top:.2em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .en-sm{font-size:var(--fs-en);color:#7B6C62;margin-top:.15em;line-height:1.3}
+
+  .safe-line{font-size:var(--fs-big);font-weight:800;color:#0C5A2C;line-height:1.2;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+  .safe-line i{font-style:normal;opacity:.45;margin:0 .22em}
+  .safe-sub{font-size:var(--fs-sub);font-weight:650;color:#22402E;margin-top:.2em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .safe-note{margin-top:.45em;font-size:calc(var(--fs-sub) * .84);color:#4E6355;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+
+  .hidden-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4em}
+  .hidden-list li{background:#fff;border:1.5px solid #EBCB86;border-radius:.5em;padding:.28em .55em;line-height:1.18;display:flex;flex-direction:column;max-width:100%}
+  .hidden-list b{font-size:var(--fs-chip);font-weight:800;color:#5B3500;word-break:keep-all}
+  .hidden-list span{font-size:var(--fs-chip-en);color:#8C6B36;margin-top:.12em}
+  .hidden-more{margin-top:.55em;font-size:calc(var(--fs-sub) * .86);color:#6A5636;line-height:1.4;word-break:keep-all}
+  .hidden-more span{display:block;font-size:.86em;color:#8C7A5D}
+
+  .note-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5em}
+  .note-list li{display:flex;flex-direction:column;line-height:1.25}
+  .note-list b{font-size:var(--fs-note);font-weight:800;color:#2B241B;word-break:keep-all;overflow-wrap:anywhere}
+  .note-list span{font-size:var(--fs-note-en);color:#7B6E5F;margin-top:.12em}
+
+  .card-foot{padding:.8em .9em .95em;border-top:2px dashed #DCCFB9;background:#FFFBF4}
+  .card-ask{margin:0;font-size:var(--fs-ask);font-weight:800;color:#1E1A14;line-height:1.3;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+  .card-ask-en{margin:.22em 0 0;font-size:var(--fs-ask-en);color:#6B6052;line-height:1.35}
+
+  /* ---------- fullscreen show mode ---------- */
+  .showfull{position:fixed;inset:0;z-index:100;background:#FFFDF8;display:none;flex-direction:column;height:100vh;height:100dvh}
+  .showfull[data-open="true"]{display:flex}
+  .sf-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));border-bottom:1px solid #EFE6D6;background:#FFFDF8}
+  .sf-tip{font-size:12px;color:var(--muted);font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sf-close{flex:none;border:1px solid #D3C5AE;background:#fff;border-radius:999px;min-height:42px;padding:8px 15px;font-weight:750;font-size:14px;color:var(--ink);box-shadow:0 1px 3px rgba(50,30,10,.08)}
+  .sf-stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 8px calc(20px + env(safe-area-inset-bottom));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));background:#F1EADD}
+
+  #showFull .card{
+    max-width:820px;margin:0 auto;border:0;border-radius:16px;box-shadow:0 2px 26px rgba(50,30,10,.12);
+    --fs-kicker:clamp(24px,6.8vw,48px);
+    --fs-title-en:clamp(11px,2.6vw,18px);
+    --fs-sev-strong:clamp(18px,4.7vw,32px);
+    --fs-sev-en:clamp(9px,1.9vw,13px);
+    --fs-sev-sub:clamp(13px,3.2vw,21px);
+    --fs-sev-sub-en:clamp(11px,2.5vw,16px);
+    --fs-h3:clamp(19px,5vw,34px);
+    --fs-h3-en:clamp(9px,1.9vw,13px);
+    --fs-big:clamp(29px,8vw,54px);
+    --fs-sub:clamp(15px,3.5vw,24px);
+    --fs-en:clamp(12px,2.4vw,17px);
+    --fs-chip:clamp(16px,3.8vw,26px);
+    --fs-chip-en:clamp(11px,2.1vw,15px);
+    --fs-note:clamp(16px,3.8vw,26px);
+    --fs-note-en:clamp(11px,2.1vw,15px);
+    --fs-ask:clamp(17px,4.2vw,29px);
+    --fs-ask-en:clamp(12px,2.4vw,18px);
+    --fs-nokr:clamp(13px,3vw,20px);
+    --fs-nokr-en:clamp(10px,2vw,14px);
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #showFull .card{
+      max-width:1180px;border-radius:12px;
+      --fs-kicker:clamp(17px,2.4vw,26px);
+      --fs-title-en:clamp(8px,1vw,11px);
+      --fs-sev-strong:clamp(14px,1.8vw,20px);
+      --fs-sev-en:clamp(7px,.8vw,9px);
+      --fs-sev-sub:clamp(11px,1.3vw,15px);
+      --fs-sev-sub-en:clamp(9px,1.05vw,12px);
+      --fs-h3:clamp(15px,1.9vw,22px);
+      --fs-h3-en:clamp(7px,.8vw,9px);
+      --fs-big:clamp(20px,2.7vw,30px);
+      --fs-sub:clamp(12px,1.5vw,16px);
+      --fs-en:clamp(9px,1.15vw,13px);
+      --fs-chip:clamp(12px,1.55vw,18px);
+      --fs-chip-en:clamp(8px,1vw,11px);
+      --fs-note:clamp(12px,1.55vw,18px);
+      --fs-note-en:clamp(8px,1vw,11px);
+      --fs-ask:clamp(13px,1.75vw,20px);
+      --fs-ask-en:clamp(9px,1.1vw,13px);
+      --fs-nokr:clamp(10px,1.25vw,14px);
+      --fs-nokr-en:clamp(8px,1vw,10px);
+    }
+    #showFull .card-head{padding:.6em .8em .5em;display:grid;grid-template-columns:1fr 1.15fr;gap:0 .9em;align-items:start}
+    #showFull .card-head .card-kicker{grid-column:1}
+    #showFull .card-head .card-title-en{grid-column:1}
+    #showFull .card-head .card-sev{grid-column:2;grid-row:1 / span 3;margin-top:0}
+    #showFull .card-head .card-nokr{grid-column:1 / -1}
+    #showFull .card-grid{display:grid;grid-template-columns:1.06fr .94fr;grid-template-areas:"cannot hidden" "safe hidden" "safe note";align-items:start;gap:0 10px}
+    #showFull .sec-cannot{grid-area:cannot}
+    #showFull .sec-safe{grid-area:safe}
+    #showFull .sec-hidden{grid-area:hidden}
+    #showFull .sec-note{grid-area:note}
+    #showFull .card-sec{border-radius:10px;overflow:hidden;margin-bottom:8px}
+  }
+  @media (min-width:860px){
+    .sf-stage{padding:16px 18px 24px}
+  }
+
+  /* ---------- footer CTA ---------- */
+  .foot{margin:32px 0 0;padding:0 0 30px}
+  .cta-box{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#221C15;color:#F4EDE1;border-radius:20px;padding:20px 22px;box-shadow:var(--shadow)}
+  .cta-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#E7B26A}
+  .cta-box h3{margin:4px 0 6px;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cta-box .price{font-size:13px;background:#E7B26A;color:#221C15;font-weight:800;padding:3px 9px;border-radius:999px}
+  .cta-box p{margin:0;font-size:13.5px;line-height:1.5;color:#CFC3B1;max-width:64ch}
+  .cta-btn{background:#FFF7EC;color:#221C15;border-color:#FFF7EC;font-weight:800;padding:12px 18px}
+  .cta-btn:hover{background:#fff;border-color:#fff}
+  .disclaimer{margin:14px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5;text-align:center}
+
+  /* ---------- sticky bar + toast (mobile) ---------- */
+  .stickybar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(50,30,10,.08)}
+  .sb-info{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.2}
+  .sb-info strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-info span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stickybar .btn{padding:10px 14px;min-height:46px;font-size:14px}
+  .stickybar .btn.ghost{padding:10px 12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);z-index:200;background:#221C15;color:#fff;font-size:13.5px;font-weight:650;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  body.show-open{overflow:hidden}
+
+  @media (max-width:979px){
+    .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+    .controls{display:contents}
+    .preview-col{position:static;max-height:none;overflow:visible;order:2}
+    .panel-presets{order:1}
+    .panel-sev{order:3}
+    .panel-cannot{order:4}
+    .panel-safe{order:5}
+    .panel-extras{order:6}
+    body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    .stickybar{display:flex}
+    .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+    .hero{padding:20px 0 16px}
+    .preview-head .btn.primary{display:none}
+    .preview-col{background:none}
+    .foot{margin-top:22px}
+  }
+  @media (max-width:420px){
+    .wrap{padding:0 14px}
+    .panel{padding:14px 13px 13px;border-radius:14px}
+    .top-note{font-size:11px}
+    .sev-desc{font-size:11px}
+    .cta-box{padding:18px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">한</span><span class="brand-name">Korea Allergy Card</span></div>
+    <span class="top-note"><span class="tn-long">Free · no sign-up · works offline</span><span class="tn-mid">Free · no sign-up</span><span class="tn-short">Free · offline</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Free tool · for travellers eating out in Korea</p>
+    <h1>Tell the kitchen <em>exactly</em> what you can’t eat.</h1>
+    <p class="lede">Build a Korean show-card for restaurant staff — what’s a hard <b>no</b>, what’s <b>fine</b>, and the hidden Korean ingredients to check. No more “seafood allergy” guesswork: name the squid and octopus, and say fish and shrimp are OK.</p>
+  </section>
+
+  <div class="layout">
+    <div class="controls">
+
+      <!-- Quick presets -->
+      <section class="panel panel-presets" aria-labelledby="h-presets">
+        <div class="step">
+          <span class="step-tag">Quick start</span>
+          <h2 id="h-presets">Presets <span class="step-sub">— one tap fills the whole card, then fine-tune below</span></h2>
+        </div>
+        <div class="presets" id="presetList"></div>
+      </section>
+
+      <!-- 1 · severity -->
+      <section class="panel panel-sev" aria-labelledby="h-sev">
+        <div class="step">
+          <span class="num" aria-hidden="true">1</span>
+          <h2 id="h-sev">How serious is it?</h2>
+          <span class="hint">Sets the wording on your card</span>
+        </div>
+        <div class="sev-grid" id="sevGrid" role="group" aria-label="Severity">
+          <button type="button" class="sev sev-strict" data-sev="strict" aria-pressed="false">
+            <span class="sev-mark" aria-hidden="true">!</span>
+            <span class="sev-txt">
+              <span class="sev-name">Strict / Anaphylaxis</span>
+              <span class="sev-kr">생명을 위협하는 심한 알레르기</span>
+              <span class="sev-desc">A tiny amount, or a shared knife, pan or fryer, can be dangerous.</span>
+            </span>
+          </button>
+          <button type="button" class="sev sev-pref" data-sev="pref" aria-pressed="false">
+            <span class="sev-mark" aria-hidden="true">i</span>
+            <span class="sev-txt">
+              <span class="sev-name">Dietary / Intolerance</span>
+              <span class="sev-kr">식단 제한 · 불편함</span>
+              <span class="sev-desc">Preference, religion or intolerance — not a life-threatening allergy.</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2 · cannot eat -->
+      <section class="panel panel-cannot" aria-labelledby="h-cannot">
+        <div class="step">
+          <span class="num" aria-hidden="true">2</span>
+          <h2 id="h-cannot">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#BE2418"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>
+            Cannot eat
+          </h2>
+          <span class="hint"><b id="countCannot">0</b> selected</span>
+        </div>
+        <div id="cannotWrap"></div>
+        <div class="callout">
+          <span class="callout-ico" aria-hidden="true">!</span>
+          <p><b>Korea’s 19 label allergens miss a few big ones.</b> Sesame, perilla, almonds, cashews and anchovy are not on the mandatory label list — an empty allergen box doesn’t mean the food is free of them. Your card lists the hidden Korean ingredients to check instead.</p>
+        </div>
+      </section>
+
+      <!-- 3 · safe to eat -->
+      <section class="panel panel-safe" aria-labelledby="h-safe">
+        <div class="step">
+          <span class="num" aria-hidden="true">3</span>
+          <h2 id="h-safe">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#136A39"/><path d="M6.8 12.4l3.4 3.4 7-7.4" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Safe to eat
+          </h2>
+          <span class="hint">optional · <b id="countSafe">0</b> selected</span>
+        </div>
+        <p class="micro">Say what’s fine. A generic “seafood allergy” card gets you turned away from dishes that are actually safe — <b>naming fish, shrimp and crab keeps your options open</b>. Anything you mark above as Cannot eat is hidden from this list.</p>
+        <div class="safe-wrap" id="safeWrap"></div>
+      </section>
+
+      <!-- 4 · extras -->
+      <section class="panel panel-extras" aria-labelledby="h-extras">
+        <div class="step">
+          <span class="num" aria-hidden="true">4</span>
+          <h2 id="h-extras">Extra requests</h2>
+          <span class="hint">optional</span>
+        </div>
+        <div class="flags" id="flagList"></div>
+        <label class="field-label" for="noteInput">Your own note on the card <span>— English or Korean, up to 160 characters</span></label>
+        <input id="noteInput" type="text" maxlength="160" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="e.g. No broth or stock made from this">
+        <p class="field-hint">Shown on the card under “추가 요청 (Extra requests)”. Keep it short and specific — Korean is easiest for staff.</p>
+      </section>
+
+    </div><!-- /controls -->
+
+    <aside class="preview-col" aria-labelledby="h-preview">
+      <div class="preview-head">
+        <div>
+          <h2 id="h-preview">Your Korean card <span class="live-dot"><i></i>live</span></h2>
+          <p class="preview-sum" id="previewSummary">No restrictions picked yet</p>
+        </div>
+        <button type="button" class="btn primary" id="showBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Show to Staff
+        </button>
+      </div>
+      <div id="cardPreview" class="card-wrap"></div>
+      <div class="preview-foot">
+        <button type="button" class="btn" id="copyBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Copy link to this card
+        </button>
+        <span class="tiny">Bookmark or share it — every choice is saved in the link.</span>
+      </div>
+    </aside>
+  </div><!-- /layout -->
+
+  <footer class="foot">
+    <div class="cta-box">
+      <div>
+        <div class="cta-kicker">Want more than one card?</div>
+        <h3>Korea Dietary &amp; Allergy Survival Kit <span class="price">$9.99</span></h3>
+        <p>20+ pre-built restaurant show cards (vegan, halal, gluten-free, pharmacy &amp; 119), a 17-dish menu decoder, the 19-allergen label reader and hidden-ingredient traps — one offline file for the whole trip.</p>
+      </div>
+      <a class="btn cta-btn" href="https://osgin.gumroad.com/l/korea-dietary-kit" target="_blank" rel="noopener">See the full kit →</a>
+    </div>
+    <p class="disclaimer">This card helps you ask — it is not medical advice, and no kitchen can guarantee zero cross-contact. For a severe allergy, always carry your prescribed medication. Free tool · no sign-up · works offline.</p>
+  </footer>
+</main>
+
+<!-- Mobile sticky action bar -->
+<div class="stickybar" role="region" aria-label="Card actions">
+  <div class="sb-info"><strong id="sbTitle">Build your card</strong><span id="sbSub">Pick a preset or tap what you can’t eat</span></div>
+  <button type="button" class="btn ghost" id="copyBtn2" aria-label="Copy link to this card">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Link
+  </button>
+  <button type="button" class="btn primary" id="showBtn2">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Show to Staff
+  </button>
+</div>
+
+<!-- Fullscreen show-to-staff card -->
+<div class="showfull" id="showFull" data-open="false" role="dialog" aria-modal="true" aria-label="Korean allergy card to show restaurant staff" aria-hidden="true">
+  <div class="sf-bar">
+    <span class="sf-tip">Show this screen to staff · 직원분께 보여주세요</span>
+    <button type="button" class="sf-close" id="showClose" aria-label="Close fullscreen card">Close ✕</button>
+  </div>
+  <div class="sf-stage" id="showStage" tabindex="-1"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  /* =====================================================
+     DATA — Korean wording follows the kit's verified facts
+     ===================================================== */
+  var GROUPS = [
+    { id:'seafood',  en:'Seafood',      kr:'해산물' },
+    { id:'meat',     en:'Meat & eggs',  kr:'고기 · 달걀' },
+    { id:'dairysoy', en:'Dairy & soy',  kr:'유제품 · 콩' },
+    { id:'nuts',     en:'Nuts & seeds', kr:'견과 · 씨앗' },
+    { id:'grain',    en:'Grains',       kr:'곡물' },
+    { id:'other',    en:'Fruit & other',kr:'과일 · 기타' }
+  ];
+
+  var ITEMS = [
+    { id:'molluscs', group:'seafood',
+      chipEn:'Molluscs', chipKr:'조개류 · 오징어 · 문어',
+      kr:'조개류 · 오징어 · 문어 · 낙지',
+      krDetail:'오징어 · 문어 · 낙지 · 주꾸미 · 조개 · 바지락 · 모시조개 · 굴 · 홍합 · 전복 · 가리비 · 소라',
+      en:'Molluscs — squid, octopus, clams, oysters, mussels, abalone',
+      safeNoun:'조개류 · 오징어 · 문어',
+      safeDetail:'조개 · 굴 · 홍합 · 전복 · 오징어 · 문어 · 낙지',
+      safeEn:'Molluscs (squid, octopus, clams, oysters)',
+      hidden:[
+        { kr:'굴소스', en:'oyster sauce' },
+        { kr:'조개육수', en:'clam stock (stews, noodles)' },
+        { kr:'해물탕 · 조개탕', en:'seafood & clam stew' },
+        { kr:'조개젓', en:'salted clam (some kimchi)' },
+        { kr:'오징어채', en:'dried squid (banchan, snacks)' },
+        { kr:'굴전 · 굴튀김', en:'oyster pancake & fritters' },
+        { kr:'홍합탕 · 조개구이', en:'mussel soup, grilled shellfish' },
+        { kr:'일부 어묵', en:'some fish cakes (squid dough)' }
+      ] },
+    { id:'fish', group:'seafood',
+      chipEn:'Fish & anchovy', chipKr:'생선 · 멸치 · 액젓',
+      kr:'생선 · 멸치 · 액젓',
+      krDetail:'생선 (고등어 · 연어 · 참치 · 대구 등) · 멸치 · 멸치육수 · 액젓 · 어묵 · 젓갈',
+      en:'Fish, anchovy, anchovy stock, fish sauce, fish cake',
+      safeNoun:'생선',
+      safeDetail:'연어 · 참치 · 고등어 같은 생선',
+      safeEn:'Fish (salmon, tuna, mackerel)',
+      hidden:[
+        { kr:'멸치육수', en:'anchovy stock (soups, stews, tteokbokki)' },
+        { kr:'액젓', en:'fish sauce (kimchi, seasoned greens)' },
+        { kr:'멸치볶음', en:'anchovy banchan (free side dish)' },
+        { kr:'어묵', en:'fish cake (tteokbokki, gimbap)' },
+        { kr:'참치', en:'tuna (gimbap, stew, salad)' },
+        { kr:'명란젓 · 오징어젓', en:'salted pollock roe / squid' },
+        { kr:'다시다', en:'stock powder (anchovy or beef)' }
+      ] },
+    { id:'shrimp', group:'seafood',
+      chipEn:'Shrimp', chipKr:'새우 · 새우젓',
+      kr:'새우',
+      krDetail:'새우 · 새우젓 · 새우튀김 · 해물라면 · 새우깡',
+      en:'Shrimp — including salted shrimp in kimchi',
+      safeNoun:'새우',
+      safeDetail:'새우 · 새우튀김',
+      safeEn:'Shrimp',
+      hidden:[
+        { kr:'새우젓', en:'salted shrimp (default kimchi seasoning)' },
+        { kr:'새우튀김 · 깐풍새우', en:'fried & chilli shrimp' },
+        { kr:'해물라면', en:'seafood ramyeon' },
+        { kr:'새우칩 · 새우깡', en:'shrimp snacks' },
+        { kr:'일부 맛살 · 어묵', en:'some imitation crab & fish cake' },
+        { kr:'젓갈', en:'salted seafood banchan' }
+      ] },
+    { id:'crab', group:'seafood',
+      chipEn:'Crab & lobster', chipKr:'게 · 랍스터 · 게맛살',
+      kr:'게 · 랍스터',
+      krDetail:'꽃게 · 게장 · 게맛살 · 랍스터 · 가재',
+      en:'Crab, lobster, crayfish — and imitation crab',
+      safeNoun:'게 · 랍스터',
+      safeDetail:'게 · 꽃게 · 랍스터',
+      safeEn:'Crab & lobster',
+      hidden:[
+        { kr:'간장게장 · 양념게장', en:'soy-marinated / spicy raw crab' },
+        { kr:'꽃게탕 · 게찜', en:'blue crab stew & steamed crab' },
+        { kr:'맛살 (게맛살)', en:'imitation crab sticks' },
+        { kr:'일부 어묵 · 해물완자', en:'some fish cakes & seafood balls' },
+        { kr:'랍스터 · 가재', en:'lobster & crayfish' }
+      ] },
+    { id:'pork', group:'meat',
+      chipEn:'Pork', chipKr:'돼지고기 · 햄 · 순대',
+      kr:'돼지고기',
+      krDetail:'돼지고기 · 삼겹살 · 수육 · 보쌈 · 순대 · 햄 · 소시지 · 베이컨 · 만두 속',
+      en:'Pork — and ham, sausage, bacon, sundae, dumpling filling',
+      safeNoun:'돼지고기',
+      safeDetail:'삼겹살 · 목살 · 보쌈',
+      safeEn:'Pork',
+      hidden:[
+        { kr:'햄 · 소시지 · 베이컨', en:'ham, sausage, bacon' },
+        { kr:'순대', en:'pig-intestine blood sausage' },
+        { kr:'만두 속', en:'dumpling filling' },
+        { kr:'짜장면', en:'black-bean noodles (pork)' },
+        { kr:'제육볶음 · 보쌈', en:'spicy pork & boiled pork' },
+        { kr:'돼지고기 국밥', en:'pork & rice soup' },
+        { kr:'라드 · 돈지', en:'lard in pastry & batter' }
+      ] },
+    { id:'beef', group:'meat',
+      chipEn:'Beef', chipKr:'소고기 · 사골육수',
+      kr:'소고기',
+      krDetail:'소고기 · 쇠고기 · 사골육수 · 설렁탕 · 곰탕 · 불고기 · 육회',
+      en:'Beef & beef-bone broth',
+      safeNoun:'소고기',
+      safeDetail:'소고기 · 불고기',
+      safeEn:'Beef',
+      hidden:[
+        { kr:'사골육수', en:'beef-bone stock (seolleongtang, stews)' },
+        { kr:'설렁탕 · 곰탕 · 국밥', en:'beef soup dishes' },
+        { kr:'불고기', en:'marinated beef' },
+        { kr:'육수 · 다시다', en:'broth & stock powder (beef base)' },
+        { kr:'소고기 분말', en:'beef powder in seasoning' }
+      ] },
+    { id:'chicken', group:'meat',
+      chipEn:'Chicken', chipKr:'닭고기 · 치킨',
+      kr:'닭고기',
+      krDetail:'닭고기 · 치킨 · 닭강정 · 삼계탕 · 닭육수',
+      en:'Chicken & chicken broth',
+      safeNoun:'닭고기',
+      safeDetail:'닭고기 · 치킨',
+      safeEn:'Chicken',
+      hidden:[
+        { kr:'닭육수', en:'chicken stock (some soups & sauces)' },
+        { kr:'치킨 · 닭강정', en:'fried & glazed chicken' },
+        { kr:'삼계탕', en:'ginseng chicken soup' },
+        { kr:'닭고기 분말', en:'chicken powder in seasoning' },
+        { kr:'닭가슴살', en:'chicken breast (salads, sandwiches)' }
+      ] },
+    { id:'egg', group:'meat',
+      chipEn:'Egg', chipKr:'달걀 · 마요네즈',
+      kr:'달걀',
+      krDetail:'달걀 · 계란 · 마요네즈 · 튀김옷 · 반죽 · 고명',
+      en:'Egg — and mayonnaise, batter, garnish',
+      safeNoun:'달걀',
+      safeDetail:'달걀 · 계란 요리',
+      safeEn:'Egg',
+      hidden:[
+        { kr:'튀김옷 · 부침개', en:'frying batter & pancakes' },
+        { kr:'마요네즈', en:'mayonnaise' },
+        { kr:'계란말이 · 계란찜', en:'rolled & steamed egg' },
+        { kr:'지단 고명', en:'shredded egg garnish' },
+        { kr:'김밥 · 라면', en:'gimbap & ramyeon (dried egg)' },
+        { kr:'빵 · 과자 · 아이스크림', en:'bread, snacks, ice cream' }
+      ] },
+    { id:'dairy', group:'dairysoy',
+      chipEn:'Dairy', chipKr:'우유 · 버터 · 치즈',
+      kr:'우유 · 유제품',
+      krDetail:'우유 · 버터 · 치즈 · 크림 · 생크림 · 유청',
+      en:'Milk, butter, cheese, cream, whey',
+      safeNoun:'우유 · 유제품',
+      safeDetail:'우유 · 버터 · 치즈',
+      safeEn:'Milk & dairy',
+      hidden:[
+        { kr:'버터', en:'butter (bread, grilled dishes, sauces)' },
+        { kr:'치즈', en:'cheese (tteokbokki topping, pizza)' },
+        { kr:'크림 · 생크림', en:'cream (café drinks, pasta, desserts)' },
+        { kr:'우유 · 유청', en:'milk & whey (bread, snacks, ice cream)' },
+        { kr:'라떼 · 카페 음료', en:'latte & milk-based café drinks' }
+      ] },
+    { id:'soy', group:'dairysoy',
+      chipEn:'Soy', chipKr:'대두 · 두부 · 간장',
+      kr:'대두 · 콩',
+      krDetail:'콩 · 두부 · 순두부 · 간장 · 된장 · 고추장 · 두유 · 콩기름',
+      en:'Soybean — tofu, soy sauce, pastes, soy milk, soy oil',
+      safeNoun:'대두 (콩)',
+      safeDetail:'두부 · 두유 · 콩나물',
+      safeEn:'Soy',
+      hidden:[
+        { kr:'간장 · 된장 · 고추장', en:'soy sauce, soybean paste, chilli paste' },
+        { kr:'두부 · 순두부', en:'tofu & silken tofu' },
+        { kr:'콩기름', en:'soybean cooking oil' },
+        { kr:'콩나물', en:'soybean sprouts (banchan, soup)' },
+        { kr:'두유 · 청국장', en:'soy milk & fermented soybeans' },
+        { kr:'어묵 · 가공식품', en:'many processed foods list 대두' }
+      ] },
+    { id:'peanut', group:'nuts',
+      chipEn:'Peanut', chipKr:'땅콩',
+      kr:'땅콩',
+      krDetail:'땅콩 · 땅콩기름 · 땅콩소스 · 땅콩가루',
+      en:'Peanut — and peanut oil, sauce, powder',
+      safeNoun:'땅콩',
+      safeDetail:'땅콩 · 땅콩버터',
+      safeEn:'Peanut',
+      hidden:[
+        { kr:'호떡', en:'sweet pancake filled with peanuts' },
+        { kr:'닭강정 · 치킨 고명', en:'peanut topping on chicken' },
+        { kr:'쌈장', en:'dipping paste (some brands add peanuts)' },
+        { kr:'멸치볶음', en:'anchovy banchan (peanuts or nuts)' },
+        { kr:'땅콩소스', en:'peanut sauce (satay, dumpling sauce)' },
+        { kr:'쿠키 · 스낵 · 아이스크림', en:'cookies, snacks, ice cream' }
+      ] },
+    { id:'treenut', group:'nuts',
+      chipEn:'Tree nuts', chipKr:'호두 · 잣 · 아몬드',
+      kr:'견과류 (호두 · 잣 · 아몬드)',
+      krDetail:'호두 · 잣 · 아몬드 · 캐슈너트 · 피스타치오 · 헤이즐넛',
+      en:'Tree nuts — walnut, pine nut, almond, cashew, pistachio',
+      safeNoun:'견과류',
+      safeDetail:'호두 · 잣 · 아몬드',
+      safeEn:'Tree nuts',
+      hidden:[
+        { kr:'호두', en:'walnut (hotteok, bread, gangjeong)' },
+        { kr:'잣', en:'pine nut (pine-nut porridge, sujeonggwa)' },
+        { kr:'아몬드 · 캐슈너트', en:'almond & cashew (banchan, snacks, milk)' },
+        { kr:'견과류', en:'mixed nuts (bread, cake, ice cream)' },
+        { kr:'멸치볶음', en:'anchovy banchan with nuts' }
+      ] },
+    { id:'sesame', group:'nuts',
+      chipEn:'Sesame & perilla', chipKr:'참깨 · 참기름 · 들깨',
+      kr:'참깨 · 참기름 · 들깨',
+      krDetail:'참깨 · 참기름 · 깨소금 · 들깨 · 들기름',
+      en:'Sesame, sesame oil, perilla seed & oil',
+      safeNoun:'참깨 · 들깨',
+      safeDetail:'참깨 · 참기름 · 들깨',
+      safeEn:'Sesame & perilla',
+      hidden:[
+        { kr:'참기름', en:'sesame oil (bibimbap, namul, gimbap)' },
+        { kr:'깨소금', en:'crushed sesame salt (garnish)' },
+        { kr:'들깨가루', en:'perilla seed powder (soups, stews)' },
+        { kr:'들기름', en:'perilla oil' },
+        { kr:'참깨', en:'sesame seeds (bread, snacks, fried food)' }
+      ] },
+    { id:'gluten', group:'grain',
+      chipEn:'Wheat & gluten', chipKr:'밀 · 글루텐 · 보리',
+      kr:'밀 · 글루텐 (보리 · 호밀)',
+      krDetail:'밀가루 · 보리 · 호밀 · 간장 · 고추장 · 된장 · 국수 · 빵 · 튀김옷 · 만두피',
+      en:'Wheat, barley & rye — flour, soy sauce, noodles, batter',
+      safeNoun:'밀 · 글루텐',
+      safeDetail:'빵 · 면 · 간장',
+      safeEn:'Wheat & gluten',
+      hidden:[
+        { kr:'간장', en:'soy sauce (usually brewed with wheat)' },
+        { kr:'고추장 · 된장', en:'chilli & soybean paste (wheat, barley)' },
+        { kr:'밀떡', en:'wheat tteokbokki rice cakes' },
+        { kr:'어묵', en:'fish cake (wheat dough)' },
+        { kr:'면류', en:'ramyeon, kalguksu, naengmyeon, pasta' },
+        { kr:'튀김옷 · 만두피', en:'frying batter & dumpling wrappers' },
+        { kr:'춘장', en:'black-bean sauce (jajangmyeon, wheat flour)' },
+        { kr:'보리차', en:'barley tea' }
+      ] },
+    { id:'buckwheat', group:'grain',
+      chipEn:'Buckwheat', chipKr:'메밀 · 냉면',
+      kr:'메밀',
+      krDetail:'메밀 · 냉면 · 막국수 · 메밀전병 · 메밀묵',
+      en:'Buckwheat — naengmyeon & makguksu noodles',
+      safeNoun:'메밀',
+      safeDetail:'메밀국수 · 메밀전',
+      safeEn:'Buckwheat',
+      hidden:[
+        { kr:'냉면 · 막국수', en:'cold noodles (buckwheat + wheat)' },
+        { kr:'메밀전병 · 메밀전', en:'buckwheat pancakes' },
+        { kr:'메밀묵', en:'buckwheat jelly' },
+        { kr:'메밀차', en:'buckwheat tea' }
+      ] },
+    { id:'peach', group:'other',
+      chipEn:'Peach', chipKr:'복숭아',
+      kr:'복숭아',
+      krDetail:'복숭아 · 황도 · 복숭아 주스 · 통조림 · 아이스티',
+      en:'Peach — juice, canned, iced tea',
+      safeNoun:'복숭아',
+      safeDetail:'복숭아 · 복숭아 주스',
+      safeEn:'Peach',
+      hidden:[
+        { kr:'복숭아 주스 · 통조림', en:'peach juice & canned peaches' },
+        { kr:'복숭아 아이스티', en:'peach iced tea' },
+        { kr:'요구르트 · 젤리 · 캔디', en:'yogurt drinks, jelly, candy' }
+      ] },
+    { id:'tomato', group:'other',
+      chipEn:'Tomato', chipKr:'토마토 · 케첩',
+      kr:'토마토',
+      krDetail:'토마토 · 케첩 · 토마토소스 · 파스타 · 피자',
+      en:'Tomato — ketchup, sauce, pasta, pizza',
+      safeNoun:'토마토',
+      safeDetail:'토마토 · 케첩',
+      safeEn:'Tomato',
+      hidden:[
+        { kr:'케첩', en:'ketchup' },
+        { kr:'토마토소스', en:'tomato sauce (pasta, pizza)' },
+        { kr:'스튜 · 찌개', en:'tomato-based stews' },
+        { kr:'드레싱', en:'salad dressings & sauces' }
+      ] },
+    { id:'sulfite', group:'other',
+      chipEn:'Sulphites', chipKr:'아황산류',
+      kr:'아황산류',
+      krDetail:'건과일 · 와인 · 맥주 · 피클 · 절임 · 가공육',
+      en:'Sulphites — dried fruit, wine, pickles, processed meat',
+      safeNoun:'아황산류',
+      safeDetail:'건과일 · 와인 · 피클',
+      safeEn:'Sulphites',
+      hidden:[
+        { kr:'건과일', en:'dried fruit (raisins, dried mango)' },
+        { kr:'와인 · 맥주 · 막걸리', en:'wine, beer, some makgeolli' },
+        { kr:'피클 · 절임', en:'pickles & pickled vegetables' },
+        { kr:'가공육', en:'processed meats & sausages' }
+      ] },
+    { id:'honey', group:'other',
+      chipEn:'Honey', chipKr:'꿀 · 약과 · 한과',
+      kr:'꿀',
+      krDetail:'꿀 · 꿀물 · 약과 · 한과 · 양갱 · 조청',
+      en:'Honey — and honey-sweetened teas & sweets',
+      safeNoun:'꿀',
+      safeDetail:'꿀 · 꿀물',
+      safeEn:'Honey',
+      hidden:[
+        { kr:'꿀 · 꿀물', en:'honey & honey water' },
+        { kr:'약과 · 한과 · 양갱', en:'traditional honey sweets' },
+        { kr:'조청 · 엿', en:'grain syrup & taffy (some contain honey)' },
+        { kr:'매실차 · 생강차', en:'plum & ginger tea (often honey)' }
+      ] }
+  ];
+
+  var BY_ID = {};
+  ITEMS.forEach(function(it, i){ it._i = i; BY_ID[it.id] = it; });
+
+  var SEV = {
+    strict: {
+      cardStrong: '생명을 위협하는 심한 알레르기입니다',
+      cardEn: 'SEVERE ALLERGY · ANAPHYLAXIS RISK',
+      cardSub: '아주 적은 양, 같은 칼 · 도마 · 냄비 · 튀김기름 · 육수도 위험합니다.',
+      cardSubEn: 'Even a trace amount — or contact through the same knife, board, pan, fryer oil or broth — is dangerous.'
+    },
+    pref: {
+      cardStrong: '식단 제한 · 불편함이 있어 먹지 않습니다',
+      cardEn: 'DIETARY RESTRICTION / INTOLERANCE',
+      cardSub: '알레르기가 아니라 식이 · 건강 · 종교 이유로 먹지 않습니다.',
+      cardSubEn: 'Not a life-threatening allergy — a dietary, health or religious restriction.'
+    }
+  };
+
+  var FLAGS = [
+    { id:'broth',   chipEn:'No broth or stock either', chipKr:'국물 · 육수도 안 돼요',
+      kr:'이 재료로 만든 육수 · 국물도 안 됩니다.', en:'No broth or stock made from it either.' },
+    { id:'shared',  chipEn:'No shared tools or oil', chipKr:'같은 조리도구도 안 돼요',
+      kr:'같은 칼 · 도마 · 냄비 · 튀김기름을 쓴 음식도 안 됩니다.', en:'No shared knives, boards, pans or fryer oil.' },
+    { id:'epipen',  chipEn:'I carry an EpiPen', chipKr:'에피펜을 가지고 있어요',
+      kr:'에피펜(EpiPen)을 가지고 있습니다.', en:'I carry an EpiPen.' }
+  ];
+  var FLAG_BY_ID = {};
+  FLAGS.forEach(function(f){ FLAG_BY_ID[f.id] = f; });
+
+  var PRESETS = [
+    { id:'molluscs',   name:'Molluscs only',     sub:'fish, shrimp & crab OK',   cannot:['molluscs'], safe:['fish','shrimp','crab'], sev:'strict' },
+    { id:'shellfish',  name:'Shellfish-free',    sub:'no molluscs, shrimp, crab',cannot:['molluscs','shrimp','crab'], safe:['fish'], sev:'strict' },
+    { id:'fish',       name:'Fish-free',         sub:'incl. 멸치 · 액젓',        cannot:['fish'], safe:[], sev:'strict' },
+    { id:'vegan',      name:'Vegan',             sub:'no animal products',       cannot:['pork','beef','chicken','fish','molluscs','shrimp','crab','egg','dairy','honey'], safe:[], sev:'pref' },
+    { id:'vegetarian', name:'Vegetarian',        sub:'egg & dairy OK',           cannot:['pork','beef','chicken','fish','molluscs','shrimp','crab'], safe:['egg','dairy'], sev:'pref' },
+    { id:'gluten',     name:'Gluten-free',       sub:'wheat, barley, rye',       cannot:['gluten'], safe:[], sev:'strict' },
+    { id:'nuts',       name:'Nut & sesame-free', sub:'peanut, tree nuts, sesame',cannot:['peanut','treenut','sesame'], safe:[], sev:'strict' },
+    { id:'pork',       name:'Pork-free',         sub:'halal / religious',        cannot:['pork'], safe:[], sev:'pref' },
+    { id:'dairy',      name:'Dairy-free',        sub:'milk, butter, cheese',     cannot:['dairy'], safe:[], sev:'strict' }
+  ];
+  var PRESET_BY_ID = {};
+  PRESETS.forEach(function(p){ PRESET_BY_ID[p.id] = p; });
+
+  /* =====================================================
+     STATE + URL HASH
+     ===================================================== */
+  var SKEY = 'kac.v1.state';
+  var state = { cannot:[], safe:[], sev:'strict', flags:[], note:'' };
+
+  function ordered(arr){
+    return arr.slice().sort(function(a, b){ return BY_ID[a]._i - BY_ID[b]._i; });
+  }
+  function validId(id){ return Object.prototype.hasOwnProperty.call(BY_ID, id); }
+  function cleanState(obj){
+    var out = { cannot:[], safe:[], sev:'strict', flags:[], note:'' };
+    if(obj && typeof obj === 'object'){
+      if(Array.isArray(obj.cannot)){
+        obj.cannot.forEach(function(id){
+          if(typeof id === 'string' && validId(id) && out.cannot.indexOf(id) === -1) out.cannot.push(id);
+        });
+      }
+      if(Array.isArray(obj.safe)){
+        obj.safe.forEach(function(id){
+          if(typeof id === 'string' && validId(id) && out.safe.indexOf(id) === -1 && out.cannot.indexOf(id) === -1) out.safe.push(id);
+        });
+      }
+      if(obj.sev === 'pref' || obj.sev === 'strict') out.sev = obj.sev;
+      if(Array.isArray(obj.flags)){
+        obj.flags.forEach(function(id){
+          if(typeof id === 'string' && FLAG_BY_ID[id] && out.flags.indexOf(id) === -1) out.flags.push(id);
+        });
+      }
+      if(typeof obj.note === 'string') out.note = obj.note.replace(/\s+/g, ' ').slice(0, 160);
+    }
+    out.cannot = ordered(out.cannot);
+    out.safe = ordered(out.safe);
+    return out;
+  }
+  function readHash(){
+    var h = location.hash ? location.hash.replace(/^#/, '') : '';
+    if(!h) return null;
+    var p;
+    try { p = new URLSearchParams(h); } catch(e){ return null; }
+    if(!(p.has('c') || p.has('s') || p.has('v') || p.has('f') || p.has('n'))) return null;
+    return {
+      cannot: (p.get('c') || '').split(',').filter(Boolean),
+      safe:   (p.get('s') || '').split(',').filter(Boolean),
+      sev:    p.get('v') === 'pref' ? 'pref' : 'strict',
+      flags:  (p.get('f') || '').split(',').filter(Boolean),
+      note:   (p.get('n') || '').slice(0, 160)
+    };
+  }
+  function serialize(){
+    var p = new URLSearchParams();
+    if(state.cannot.length) p.set('c', ordered(state.cannot).join(','));
+    if(state.safe.length)   p.set('s', ordered(state.safe).join(','));
+    if(state.sev !== 'strict') p.set('v', state.sev);
+    if(state.flags.length){
+      p.set('f', FLAGS.map(function(f){ return f.id; }).filter(function(id){ return state.flags.indexOf(id) !== -1; }).join(','));
+    }
+    if(state.note) p.set('n', state.note);
+    return p.toString().replace(/%2C/g, ',');
+  }
+  function syncURL(){
+    var q = serialize();
+    var base = location.pathname + location.search;
+    try {
+      history.replaceState(null, '', q ? ('#' + q) : base);
+    } catch(e){
+      try { location.hash = q; } catch(e2){}
+    }
+  }
+  function saveLocal(){
+    try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch(e){}
+  }
+  function commit(){
+    saveLocal();
+    syncURL();
+    renderAll();
+  }
+
+  /* =====================================================
+     BUILD STATIC LISTS
+     ===================================================== */
+  function buildPresets(){
+    $('#presetList').innerHTML = PRESETS.map(function(p){
+      return '<button type="button" class="preset" data-preset="' + p.id + '" aria-pressed="false">' +
+        '<span class="preset-name">' + esc(p.name) + '</span>' +
+        '<span class="preset-sub">' + esc(p.sub) + '</span></button>';
+    }).join('');
+  }
+  function buildCannot(){
+    var html = '';
+    GROUPS.forEach(function(g){
+      var items = ITEMS.filter(function(it){ return it.group === g.id; });
+      if(!items.length) return;
+      html += '<div class="group"><div class="group-head"><span>' + esc(g.en) + '</span><i>' + esc(g.kr) + '</i></div><div class="chips">';
+      items.forEach(function(it){
+        html += '<button type="button" class="chip" data-cannot="' + it.id + '" aria-pressed="false">' +
+          '<span class="box" aria-hidden="true"></span>' +
+          '<span class="chip-txt"><span class="chip-en">' + esc(it.chipEn) + '</span><span class="chip-kr">' + esc(it.chipKr) + '</span></span>' +
+          '</button>';
+      });
+      html += '</div></div>';
+    });
+    $('#cannotWrap').innerHTML = html;
+  }
+  function buildSafe(){
+    $('#safeWrap').innerHTML = ITEMS.map(function(it){
+      return '<button type="button" class="schip" data-safe="' + it.id + '" aria-pressed="false">' +
+        '<span class="box" aria-hidden="true"></span><span class="skr">' + esc(it.safeNoun) + '</span><span class="sen">' + esc(it.chipEn) + '</span></button>';
+    }).join('');
+  }
+  function buildFlags(){
+    $('#flagList').innerHTML = FLAGS.map(function(f){
+      return '<button type="button" class="flag" data-flag="' + f.id + '" aria-pressed="false">' +
+        '<span class="box" aria-hidden="true"></span>' +
+        '<span class="chip-txt"><span class="chip-en">' + esc(f.chipEn) + '</span><span class="chip-kr">' + esc(f.chipKr) + '</span></span>' +
+        '</button>';
+    }).join('');
+  }
+
+  /* =====================================================
+     CARD RENDERING
+     ===================================================== */
+  function pickHidden(ids, max){
+    var lists = ids.map(function(id){ return BY_ID[id].hidden || []; });
+    var ptr = lists.map(function(){ return 0; });
+    var out = [], seen = {}, progress = true;
+    while(out.length < max && progress){
+      progress = false;
+      for(var k = 0; k < lists.length && out.length < max; k++){
+        var arr = lists[k];
+        while(ptr[k] < arr.length){
+          var item = arr[ptr[k]++];
+          if(Object.prototype.hasOwnProperty.call(seen, item.kr)) continue;
+          seen[item.kr] = true;
+          out.push(item);
+          progress = true;
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  function countHidden(ids){
+    var seen = {};
+    ids.forEach(function(id){
+      (BY_ID[id].hidden || []).forEach(function(x){ seen[x.kr] = true; });
+    });
+    return Object.keys(seen).length;
+  }
+
+  function emptyCardHTML(){
+    return '<div class="empty-card">' +
+      '<div class="e-icon" aria-hidden="true">한</div>' +
+      '<strong>Your Korean card appears here</strong>' +
+      '<p>Tap a preset above or pick what you <b>can’t eat</b>. You can also mark what’s <b>OK</b> — saying “생선 · 새우 · 게는 괜찮아요” stops kitchens turning you away from dishes that are fine.</p>' +
+      '</div>';
+  }
+
+  function cardHTML(){
+    var cannot = ordered(state.cannot);
+    if(!cannot.length) return emptyCardHTML();
+
+    var safe = ordered(state.safe);
+    var sev = SEV[state.sev];
+    var hidden = pickHidden(cannot, 12);
+    var totalHidden = countHidden(cannot);
+    var h = '<article class="card sev-' + state.sev + '" lang="ko">';
+
+    /* ---- head ---- */
+    h += '<header class="card-head">';
+    h += '<div class="card-kicker">음식 알레르기 안내</div>';
+    h += '<div class="card-title-en">FOOD ALLERGY CARD</div>';
+    h += '<div class="card-sev">' +
+         '<span class="sev-dot" aria-hidden="true">' + (state.sev === 'strict' ? '!' : 'i') + '</span>' +
+         '<div class="sev-text">' +
+         '<div class="sev-strong">' + sev.cardStrong + '</div>' +
+         '<div class="sev-en">' + sev.cardEn + '</div>' +
+         '<div class="sev-sub">' + sev.cardSub + '</div>' +
+         '<div class="sev-sub-en">' + sev.cardSubEn + '</div>' +
+         '</div></div>';
+    h += '<div class="card-nokr">한국어를 못합니다. 이 화면을 읽어 주세요.<span>I don’t speak Korean — please read this screen.</span></div>';
+    h += '</header>';
+
+    h += '<div class="card-grid">';
+
+    /* ---- cannot eat ---- */
+    h += '<section class="card-sec sec-cannot">';
+    h += '<h3 class="sec-head"><span class="ico-badge" aria-hidden="true">✕</span><span class="h3-kr">절대 들어가면 안 돼요</span><span class="h3-en">DO NOT CONTAIN</span></h3>';
+    h += '<ul class="cannot-list">';
+    cannot.forEach(function(id){
+      var it = BY_ID[id];
+      h += '<li><div class="kr-big">' + esc(it.kr) + '</div>' +
+           '<div class="kr-sub">' + esc(it.krDetail) + '</div>' +
+           '<div class="en-sm">' + esc(it.en) + '</div></li>';
+    });
+    h += '</ul></section>';
+
+    /* ---- safe to eat ---- */
+    if(safe.length){
+      h += '<section class="card-sec sec-safe">';
+      h += '<h3 class="sec-head"><span class="ico-badge" aria-hidden="true">✓</span><span class="h3-kr">이건 괜찮아요</span><span class="h3-en">SAFE FOR ME</span></h3>';
+      h += '<div class="sec-body">';
+      h += '<div class="safe-line">' + safe.map(function(id){ return esc(BY_ID[id].safeNoun); }).join('<i>·</i>') + '</div>';
+      h += '<div class="safe-sub">' + safe.map(function(id){ return esc(BY_ID[id].safeDetail); }).join(' · ') + '</div>';
+      h += '<div class="en-sm">' + safe.map(function(id){ return esc(BY_ID[id].safeEn); }).join(' · ') + ' — OK for me.</div>';
+      h += '<div class="safe-note">※ 안 되는 재료와 같은 조리도구 · 냄비 · 기름을 쓴 경우는 빼 주세요.</div>';
+      h += '</div></section>';
+    }
+
+    /* ---- hidden ingredients ---- */
+    if(hidden.length){
+      h += '<section class="card-sec sec-hidden">';
+      h += '<h3 class="sec-head"><span class="ico-badge" aria-hidden="true">!</span><span class="h3-kr">숨은 재료 확인 부탁드려요</span><span class="h3-en">CHECK THESE HIDDEN INGREDIENTS</span></h3>';
+      h += '<div class="sec-body"><ul class="hidden-list">';
+      hidden.forEach(function(x){
+        h += '<li><b>' + esc(x.kr) + '</b><span>' + esc(x.en) + '</span></li>';
+      });
+      h += '</ul>';
+      if(totalHidden > hidden.length){
+        h += '<div class="hidden-more">외 ' + (totalHidden - hidden.length) + '가지 — 국물 · 소스 · 양념 · 반찬에도 들어갈 수 있으니 꼭 확인해 주세요.' +
+             '<span>+ ' + (totalHidden - hidden.length) + ' more — check broths, sauces, seasoning and side dishes too.</span></div>';
+      }
+      h += '</div></section>';
+    }
+
+    /* ---- extra requests ---- */
+    var noteItems = [];
+    FLAGS.forEach(function(f){
+      if(state.flags.indexOf(f.id) !== -1) noteItems.push({ kr: f.kr, en: f.en });
+    });
+    var rawNote = (state.note || '').trim().replace(/\s+/g, ' ');
+    if(rawNote) noteItems.push({ kr: rawNote, en: 'Custom note' });
+    if(noteItems.length){
+      h += '<section class="card-sec sec-note">';
+      h += '<h3 class="sec-head"><span class="ico-badge" aria-hidden="true">+</span><span class="h3-kr">추가 요청</span><span class="h3-en">EXTRA REQUESTS</span></h3>';
+      h += '<div class="sec-body"><ul class="note-list">';
+      noteItems.forEach(function(n){
+        h += '<li><b>' + esc(n.kr) + '</b><span>' + esc(n.en) + '</span></li>';
+      });
+      h += '</ul></div></section>';
+    }
+
+    h += '</div>'; /* /card-grid */
+
+    /* ---- footer request ---- */
+    h += '<footer class="card-foot">';
+    h += '<p class="card-ask">재료 확인이 어려우시면 솔직히 말씀해 주세요. 감사합니다.</p>';
+    h += '<p class="card-ask-en">If checking the ingredients is hard, please tell me honestly. Thank you.</p>';
+    h += '</footer>';
+    h += '</article>';
+    return h;
+  }
+
+  /* =====================================================
+     RENDER STATE TO UI
+     ===================================================== */
+  function sameSet(a, b){
+    if(a.length !== b.length) return false;
+    for(var i = 0; i < a.length; i++){ if(b.indexOf(a[i]) === -1) return false; }
+    return true;
+  }
+  function presetMatches(p){
+    return state.sev === p.sev && sameSet(state.cannot, p.cannot) && sameSet(state.safe, p.safe);
+  }
+
+  function updateSummary(){
+    var nc = state.cannot.length, ns = state.safe.length;
+    var title = nc ? (nc + ' to avoid' + (ns ? ' · ' + ns + ' OK' : '')) : 'Build your card';
+    var sub = nc
+      ? ordered(state.cannot).map(function(id){ return BY_ID[id].chipEn; }).join(', ')
+      : 'Pick a preset or tap what you can’t eat';
+    var t = $('#sbTitle'), s = $('#sbSub');
+    if(t) t.textContent = title;
+    if(s) s.textContent = sub;
+
+    var ps = $('#previewSummary');
+    if(ps){
+      if(!nc) ps.textContent = 'No restrictions picked yet';
+      else ps.textContent = nc + (nc === 1 ? ' restriction' : ' restrictions') + (ns ? ' · ' + ns + ' marked OK' : '') + ' · ' + (state.sev === 'strict' ? 'severe allergy wording' : 'dietary restriction wording');
+    }
+  }
+
+  function renderAll(){
+    $$('[data-sev]').forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-sev') === state.sev ? 'true' : 'false');
+    });
+    $$('[data-cannot]').forEach(function(b){
+      b.setAttribute('aria-pressed', state.cannot.indexOf(b.getAttribute('data-cannot')) !== -1 ? 'true' : 'false');
+    });
+    $$('[data-safe]').forEach(function(b){
+      var id = b.getAttribute('data-safe');
+      var blocked = state.cannot.indexOf(id) !== -1;
+      if(blocked) b.setAttribute('hidden', '');
+      else b.removeAttribute('hidden');
+      b.setAttribute('aria-pressed', state.safe.indexOf(id) !== -1 ? 'true' : 'false');
+    });
+    $$('[data-flag]').forEach(function(b){
+      b.setAttribute('aria-pressed', state.flags.indexOf(b.getAttribute('data-flag')) !== -1 ? 'true' : 'false');
+    });
+    $$('[data-preset]').forEach(function(b){
+      var p = PRESET_BY_ID[b.getAttribute('data-preset')];
+      b.setAttribute('aria-pressed', p && presetMatches(p) ? 'true' : 'false');
+    });
+
+    var cc = $('#countCannot'), cs = $('#countSafe');
+    if(cc) cc.textContent = state.cannot.length;
+    if(cs) cs.textContent = state.safe.length;
+
+    $('#cardPreview').innerHTML = cardHTML();
+    updateSummary();
+
+    if($('#showFull').getAttribute('data-open') === 'true'){
+      $('#showStage').innerHTML = cardHTML();
+    }
+  }
+
+  /* =====================================================
+     ACTIONS
+     ===================================================== */
+  function applyPreset(id){
+    var p = PRESET_BY_ID[id];
+    if(!p) return;
+    state.cannot = p.cannot.slice();
+    state.safe = p.safe.slice();
+    state.sev = p.sev;
+    commit();
+    toast(p.name + ' preset applied');
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('#toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+  }
+
+  var lastFocus = null;
+  function openShow(){
+    if(!state.cannot.length){
+      toast('Pick at least one thing you can’t eat first');
+      var first = $('[data-cannot]');
+      if(first && first.scrollIntoView){ first.scrollIntoView({ behavior:'smooth', block:'center' }); }
+      return;
+    }
+    lastFocus = document.activeElement;
+    $('#showStage').innerHTML = cardHTML();
+    var sf = $('#showFull');
+    sf.setAttribute('data-open', 'true');
+    sf.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('show-open');
+    $('#showStage').scrollTop = 0;
+    try { $('#showClose').focus({ preventScroll:true }); } catch(e){}
+  }
+  function closeShow(){
+    var sf = $('#showFull');
+    if(sf.getAttribute('data-open') !== 'true') return;
+    sf.setAttribute('data-open', 'false');
+    sf.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('show-open');
+    if(lastFocus && lastFocus.focus){ try { lastFocus.focus({ preventScroll:true }); } catch(e){} }
+  }
+
+  function copyLink(){
+    var url = location.href;
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch(e){ return false; }
+    }
+    function done(){ toast('Link copied — bookmark or share your card'); }
+    function fail(){ toast('Could not copy — copy the address bar instead'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, function(){ if(fallback()) done(); else fail(); });
+    } else {
+      if(fallback()) done(); else fail();
+    }
+  }
+
+  /* =====================================================
+     EVENTS
+     ===================================================== */
+  buildPresets(); buildCannot(); buildSafe(); buildFlags();
+
+  $('#presetList').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-preset]') : null;
+    if(b) applyPreset(b.getAttribute('data-preset'));
+  });
+  $('#sevGrid').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-sev]') : null;
+    if(!b) return;
+    var v = b.getAttribute('data-sev');
+    if(state.sev !== v){ state.sev = v; commit(); }
+  });
+  $('#cannotWrap').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-cannot]') : null;
+    if(!b) return;
+    var id = b.getAttribute('data-cannot');
+    var i = state.cannot.indexOf(id);
+    if(i !== -1){
+      state.cannot.splice(i, 1);
+    } else {
+      state.cannot.push(id);
+      var j = state.safe.indexOf(id);
+      if(j !== -1) state.safe.splice(j, 1);
+    }
+    commit();
+  });
+  $('#safeWrap').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-safe]') : null;
+    if(!b) return;
+    var id = b.getAttribute('data-safe');
+    var i = state.safe.indexOf(id);
+    if(i !== -1){
+      state.safe.splice(i, 1);
+    } else {
+      state.safe.push(id);
+      var j = state.cannot.indexOf(id);
+      if(j !== -1) state.cannot.splice(j, 1);
+    }
+    commit();
+  });
+  $('#flagList').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-flag]') : null;
+    if(!b) return;
+    var id = b.getAttribute('data-flag');
+    var i = state.flags.indexOf(id);
+    if(i !== -1) state.flags.splice(i, 1);
+    else state.flags.push(id);
+    commit();
+  });
+
+  var noteEl = $('#noteInput');
+  noteEl.addEventListener('input', function(){
+    state.note = noteEl.value.replace(/[\r\n]+/g, ' ').slice(0, 160);
+    commit();
+  });
+
+  $('#showBtn').addEventListener('click', openShow);
+  $('#showBtn2').addEventListener('click', openShow);
+  $('#showClose').addEventListener('click', closeShow);
+  $('#copyBtn').addEventListener('click', copyLink);
+  $('#copyBtn2').addEventListener('click', copyLink);
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Esc'){ closeShow(); }
+  });
+
+  window.addEventListener('hashchange', function(){
+    var h = readHash();
+    if(h){
+      state = cleanState(h);
+      noteEl.value = state.note || '';
+      renderAll();
+    }
+  });
+
+  /* =====================================================
+     BOOT
+     ===================================================== */
+  (function boot(){
+    var fromHash = readHash();
+    if(fromHash){
+      state = cleanState(fromHash);
+    } else {
+      try {
+        var saved = JSON.parse(localStorage.getItem(SKEY) || 'null');
+        if(saved) state = cleanState(saved);
+      } catch(e){}
+      if(serialize()) syncURL();
+    }
+    noteEl.value = state.note || '';
+    renderAll();
+  })();
+})();
+</script>
+</body>
+</html>
