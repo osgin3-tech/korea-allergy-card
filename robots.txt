@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://osgin3-tech.github.io/korea-allergy-card/sitemap.xml
